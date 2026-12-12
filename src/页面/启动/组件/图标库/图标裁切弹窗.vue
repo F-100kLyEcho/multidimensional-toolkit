@@ -4,10 +4,14 @@ import { ref, onMounted, onUnmounted, watch, nextTick } from 'vue'
 const props = defineProps<{
   可见: boolean
   相对路径: string
+  /** 如果提供，直接使用此 base64 作为图片源（不走 IPC 读取），用于前端内存裁切 */
+  初始Base64?: string
+  /** 图片来源，决定裁切后写回哪个 IPC（默认图标库） */
+  来源?: '图标库' | '多维记忆'
 }>()
 
 const emit = defineEmits<{
-  完成: []
+  完成: [base64?: string]
   关闭: []
 }>()
 
@@ -53,11 +57,22 @@ async function 加载图片() {
   错误信息.value = ''
   选框Px.value = { x: 0, y: 0, size: 0 }
   try {
-    const 结果 = await window.electronAPI.图标库读取图片(props.相对路径)
-    if (结果.成功 && 结果.base64) {
-      图片URL.value = 结果.base64
+    if (props.初始Base64) {
+      图片URL.value = props.初始Base64
+    } else if (props.来源 === '多维记忆') {
+      const 结果 = await window.electronAPI.多维记忆读取图片(props.相对路径)
+      if (结果.成功 && 结果.base64) {
+        图片URL.value = 结果.base64
+      } else {
+        错误信息.value = 结果.错误信息 || '读取图片失败'
+      }
     } else {
-      错误信息.value = 结果.错误信息 || '读取图片失败'
+      const 结果 = await window.electronAPI.图标库读取图片(props.相对路径)
+      if (结果.成功 && 结果.base64) {
+        图片URL.value = 结果.base64
+      } else {
+        错误信息.value = 结果.错误信息 || '读取图片失败'
+      }
     }
   } catch (e) {
     错误信息.value = String(e)
@@ -201,8 +216,18 @@ async function 确认裁切() {
       const dataUrl = canvas.toDataURL('image/png')
       const 估算字节 = Math.round(dataUrl.length * 0.75)
       if (估算字节 <= 2 * 1024 * 1024 || out <= 128) {
-        const 结果 = await window.electronAPI.图标库写回图片(props.相对路径, dataUrl)
-        if (!结果.成功) throw new Error(结果.错误信息 || '写回图片失败')
+        if (props.初始Base64) {
+          // 内存模式：通过 emit 返回裁切结果
+          emit('完成', dataUrl)
+          return
+        }
+        if (props.来源 === '多维记忆') {
+          const 结果 = await window.electronAPI.多维记忆裁切图片(props.相对路径, dataUrl)
+          if (!结果.成功) throw new Error(结果.错误信息 || '写回图片失败')
+        } else {
+          const 结果 = await window.electronAPI.图标库写回图片(props.相对路径, dataUrl)
+          if (!结果.成功) throw new Error(结果.错误信息 || '写回图片失败')
+        }
         emit('完成')
         return
       }

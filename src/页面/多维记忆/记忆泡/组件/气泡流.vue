@@ -12,6 +12,13 @@ interface 气泡数据 {
 
 const props = defineProps<{
   列表: 气泡数据[]
+  场景统计: 场景统计类型[]
+}>()
+
+const emit = defineEmits<{
+  删除: [id: string]
+  更新: [数据: { id: string; 场景: string; 标题?: string; 内容: string }]
+  复制成功: []
 }>()
 
 /** 新在上旧在下：按创建时间倒序 */
@@ -24,10 +31,15 @@ const 倒序列表 = computed(() => [...props.列表].sort((a, b) => b.创建时
     <MemoryBubble
       v-for="项 in 倒序列表"
       :key="项.id"
+      :id="项.id"
       :场景="项.场景"
       :标题="项.标题"
       :内容="项.内容"
       :创建时间="项.创建时间"
+      :场景统计="场景统计"
+      @删除="emit('删除', $event)"
+      @更新="emit('更新', $event)"
+      @复制成功="emit('复制成功')"
     />
   </div>
 </template>

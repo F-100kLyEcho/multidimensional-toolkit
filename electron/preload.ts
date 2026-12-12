@@ -47,6 +47,34 @@ const IPC通道 = {
   获取规则存储路径: 'get-rule-storage-paths',
   // 窗口管理
   创建独立窗口: 'create-independent-window',
+  // 多维记忆
+  多维记忆读取全部: 'memory-read-all',
+  多维记忆新增: 'memory-add',
+  多维记忆更新: 'memory-update',
+  多维记忆删除: 'memory-delete',
+  多维记忆恢复: 'memory-restore',
+  多维记忆读取场景统计: 'memory-read-scene-stats',
+  多维记忆记录复制: 'memory-record-copy',
+  多维记忆读取复制统计: 'memory-read-copy-stats',
+  多维记忆读取配置: 'memory-read-config',
+  多维记忆设置清理策略: 'memory-set-cleanup-strategy',
+  多维记忆读取作者表: 'memory-read-authors',
+  多维记忆新增作者: 'memory-add-author',
+  多维记忆更新作者: 'memory-update-author',
+  多维记忆更新作者头像: 'memory-update-author-avatar',
+  多维记忆删除作者: 'memory-delete-author',
+  多维记忆设置当前作者: 'memory-set-current-author',
+  多维记忆读取全局记忆路径列表: 'memory-read-global-paths',
+  多维记忆新增全局记忆路径: 'memory-add-global-path',
+  多维记忆删除全局记忆路径: 'memory-delete-global-path',
+  多维记忆更新全局记忆路径: 'memory-update-global-path',
+  多维记忆设置存储位置: 'memory-set-storage-location',
+  多维记忆设置作者卡片位置: 'memory-set-author-card-position',
+  多维记忆设置浮岛位置: 'memory-set-float-island-position',
+  多维记忆设置首页配置: 'memory-set-homepage-config',
+  多维记忆上传图片: 'memory-upload-image',
+  多维记忆读取图片: 'memory-read-image',
+  多维记忆裁切图片: 'memory-crop-image',
 }
 
 // 暴露安全的 API 给渲染进程
@@ -170,7 +198,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // ==================== 窗口管理 ====================
 
   /** 创建独立窗口加载指定路由 */
-  创建独立窗口: (路由路径: string, 选项?: { 宽?: number; 高?: number; 最小宽?: number; 最小高?: number; 全屏?: boolean; 可缩放?: boolean; 无边框?: boolean }) =>
+  创建独立窗口: (路由路径: string, 选项?: { 宽?: number; 高?: number; 最小宽?: number; 最小高?: number; 全屏?: boolean; 可缩放?: boolean; 无边框?: boolean; 单例?: boolean }) =>
     ipcRenderer.invoke(IPC通道.创建独立窗口, 路由路径, 选项),
 
   /** 运行时设置无边框窗口标题栏叠层（系统按钮符号色/背景色） */
@@ -427,4 +455,104 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
   /** 切换当前窗口 DevTools */
   toggleDevtools: () => ipcRenderer.send('toggle-devtools'),
+
+  // ==================== 多维记忆 ====================
+
+  /** 读取全部记忆 */
+  多维记忆读取全部: () => ipcRenderer.invoke(IPC通道.多维记忆读取全部),
+
+  /** 新增记忆 */
+  多维记忆新增: (数据: { 场景: string; 标题?: string; 内容: string; 图片列表?: string[]; 作者标识?: string }) =>
+    ipcRenderer.invoke(IPC通道.多维记忆新增, 数据),
+
+  /** 更新记忆 */
+  多维记忆更新: (数据: { id: string; 场景?: string; 标题?: string; 内容?: string; 图片列表?: string[] }) =>
+    ipcRenderer.invoke(IPC通道.多维记忆更新, 数据),
+
+  /** 删除记忆（软删除） */
+  多维记忆删除: (id: string) => ipcRenderer.invoke(IPC通道.多维记忆删除, { id }),
+
+  /** 恢复记忆 */
+  多维记忆恢复: (id: string) => ipcRenderer.invoke(IPC通道.多维记忆恢复, { id }),
+
+  /** 读取场景统计 */
+  多维记忆读取场景统计: () => ipcRenderer.invoke(IPC通道.多维记忆读取场景统计),
+
+  /** 记录复制 */
+  多维记忆记录复制: (记忆id: string) => ipcRenderer.invoke(IPC通道.多维记忆记录复制, { 记忆id }),
+
+  /** 读取复制统计 */
+  多维记忆读取复制统计: () => ipcRenderer.invoke(IPC通道.多维记忆读取复制统计),
+
+  /** 读取子模块配置 */
+  多维记忆读取配置: () => ipcRenderer.invoke(IPC通道.多维记忆读取配置),
+
+  /** 设置清理策略 */
+  多维记忆设置清理策略: (策略: string) => ipcRenderer.invoke(IPC通道.多维记忆设置清理策略, { 策略 }),
+
+  /** 读取作者表 */
+  多维记忆读取作者表: () => ipcRenderer.invoke(IPC通道.多维记忆读取作者表),
+
+  /** 新增作者 */
+  多维记忆新增作者: (昵称: string, 类型: string) => ipcRenderer.invoke(IPC通道.多维记忆新增作者, { 昵称, 类型 }),
+
+  /** 更新作者昵称 */
+  多维记忆更新作者: (标识: string, 昵称: string) => ipcRenderer.invoke(IPC通道.多维记忆更新作者, { 标识, 昵称 }),
+
+  /** 更新作者头像 */
+  多维记忆更新作者头像: (标识: string, 头像图标值: string) => ipcRenderer.invoke(IPC通道.多维记忆更新作者头像, { 标识, 头像图标值 }),
+
+  /** 删除作者 */
+  多维记忆删除作者: (标识: string) => ipcRenderer.invoke(IPC通道.多维记忆删除作者, { 标识 }),
+
+  /** 设置当前作者 */
+  多维记忆设置当前作者: (标识: string) => ipcRenderer.invoke(IPC通道.多维记忆设置当前作者, { 标识 }),
+
+  /** 读取全局记忆路径列表 */
+  多维记忆读取全局记忆路径列表: () => ipcRenderer.invoke(IPC通道.多维记忆读取全局记忆路径列表),
+
+  /** 新增全局记忆路径 */
+  多维记忆新增全局记忆路径: (名称: string, 路径: string) => ipcRenderer.invoke(IPC通道.多维记忆新增全局记忆路径, { 名称, 路径 }),
+
+  /** 删除全局记忆路径 */
+  多维记忆删除全局记忆路径: (名称: string) => ipcRenderer.invoke(IPC通道.多维记忆删除全局记忆路径, { 名称 }),
+
+  /** 更新全局记忆路径 */
+  多维记忆更新全局记忆路径: (原名称: string, 新名称: string, 新路径: string) =>
+    ipcRenderer.invoke(IPC通道.多维记忆更新全局记忆路径, { 原名称, 新名称, 新路径 }),
+
+  /** 设置存储位置 */
+  多维记忆设置存储位置: (存储位置: '工作空间' | '全局', 当前全局路径?: string) =>
+    ipcRenderer.invoke(IPC通道.多维记忆设置存储位置, { 存储位置, 当前全局路径: 当前全局路径 ?? '' }),
+
+  /** 设置作者卡片位置 */
+  多维记忆设置作者卡片位置: (位置: '左上' | '左下' | '右上' | '右下') =>
+    ipcRenderer.invoke(IPC通道.多维记忆设置作者卡片位置, { 位置 }),
+
+  /** 设置浮岛位置 */
+  多维记忆设置浮岛位置: (边: '左' | '右', top: number) =>
+    ipcRenderer.invoke(IPC通道.多维记忆设置浮岛位置, { 边, top }),
+
+  /** 设置记忆首页配置 */
+  多维记忆设置首页配置: (导航条位置: '顶部' | '底部', 卡片列表: unknown[]) =>
+    ipcRenderer.invoke(IPC通道.多维记忆设置首页配置, { 导航条位置, 卡片列表 }),
+
+  /** 监听多维记忆变更广播，返回清理函数 */
+  多维记忆监听变更: (回调: (事件: { 类型: string; 数据: unknown }) => void) => {
+    const 监听器 = (_事件: Electron.IpcRendererEvent, 数据: { 类型: string; 数据: unknown }) => 回调(数据)
+    ipcRenderer.on('多维记忆.变更', 监听器)
+    return () => ipcRenderer.off('多维记忆.变更', 监听器)
+  },
+
+  /** 上传图片到多维记忆数据目录 */
+  多维记忆上传图片: (子目录: string, base64内容: string) =>
+    ipcRenderer.invoke(IPC通道.多维记忆上传图片, { 子目录, base64内容 }),
+
+  /** 读取多维记忆图片返回 base64 */
+  多维记忆读取图片: (图标值: string) =>
+    ipcRenderer.invoke(IPC通道.多维记忆读取图片, { 图标值 }),
+
+  /** 裁切多维记忆图片（覆盖写回） */
+  多维记忆裁切图片: (图标值: string, base64内容: string) =>
+    ipcRenderer.invoke(IPC通道.多维记忆裁切图片, { 图标值, base64内容 }),
 })

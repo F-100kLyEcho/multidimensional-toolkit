@@ -13,7 +13,19 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   选中: [年: number | null, 月: number | null]
+  回收站: []
+  搜索: [关键词: string]
 }>()
+
+/** 搜索关键词 */
+const 搜索词 = ref('')
+function 处理搜索() {
+  emit('搜索', 搜索词.value.trim())
+}
+function 清空搜索() {
+  搜索词.value = ''
+  emit('搜索', '')
+}
 
 /** 年/月归档树：年倒序、月倒序 */
 const 归档 = computed(() => {
@@ -66,30 +78,100 @@ function 选月(年: number, 月: number) {
 </script>
 
 <template>
-  <div class="记忆泡-归档菜单">
-    <div v-for="组 in 归档" :key="组.年" class="记忆泡-归档年">
-      <button class="记忆泡-归档年头" @click="切换展开(组.年)">
-        <i class="fas fa-chevron-right 记忆泡-归档箭头" :class="{ 展开: 已展开(组.年) }"></i>
-        <span>{{ 组.年 }}年</span>
-      </button>
-      <div v-if="已展开(组.年)" class="记忆泡-归档月们">
-        <button
-          v-for="m in 组.月们"
-          :key="m.月"
-          class="记忆泡-归档月"
-          :class="{ 选中: 选中年 === 组.年 && 选中月 === m.月 }"
-          @click="选月(组.年, m.月)"
-        >
-          <span>{{ m.月 }}月</span>
-          <span class="记忆泡-归档数">{{ m.数 }}</span>
+  <div class="记忆泡-左侧菜单">
+    <div class="记忆泡-搜索区">
+      <i class="fas fa-search 记忆泡-搜索图标"></i>
+      <input
+        class="记忆泡-搜索输入"
+        v-model="搜索词"
+        placeholder="搜索记忆..."
+        @input="处理搜索"
+      />
+      <i v-if="搜索词" class="fas fa-xmark 记忆泡-搜索清空" @click="清空搜索"></i>
+    </div>
+    <div class="记忆泡-归档菜单">
+      <div v-for="组 in 归档" :key="组.年" class="记忆泡-归档年">
+        <button class="记忆泡-归档年头" @click="切换展开(组.年)">
+          <i class="fas fa-chevron-right 记忆泡-归档箭头" :class="{ 展开: 已展开(组.年) }"></i>
+          <span>{{ 组.年 }}年</span>
         </button>
+        <div v-if="已展开(组.年)" class="记忆泡-归档月们">
+          <button
+            v-for="m in 组.月们"
+            :key="m.月"
+            class="记忆泡-归档月"
+            :class="{ 选中: 选中年 === 组.年 && 选中月 === m.月 }"
+            @click="选月(组.年, m.月)"
+          >
+            <span>{{ m.月 }}月</span>
+            <span class="记忆泡-归档数">{{ m.数 }}</span>
+          </button>
+        </div>
       </div>
     </div>
+    <button class="记忆泡-回收站入口" @click="emit('回收站')">
+      <i class="fas fa-trash-can"></i>
+      <span>回收站</span>
+    </button>
   </div>
 </template>
 
 <style scoped>
+.记忆泡-左侧菜单 {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--记忆泡-气泡背景);
+  border-radius: 8px;
+}
+
+.记忆泡-搜索区 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  position: relative;
+}
+
+.记忆泡-搜索图标 {
+  font-size: 12px;
+  color: var(--记忆泡-弱文字);
+  position: absolute;
+  left: 18px;
+}
+
+.记忆泡-搜索输入 {
+  width: 100%;
+  padding: 6px 10px 6px 28px;
+  border: none;
+  background: var(--记忆泡-悬浮背景);
+  color: var(--记忆泡-文字);
+  font-size: 13px;
+  font-family: inherit;
+  border-radius: 6px;
+  outline: none;
+}
+
+.记忆泡-搜索输入::placeholder {
+  color: var(--记忆泡-弱文字);
+}
+
+.记忆泡-搜索清空 {
+  font-size: 12px;
+  color: var(--记忆泡-弱文字);
+  cursor: pointer;
+  position: absolute;
+  right: 18px;
+  transition: color 0.15s;
+}
+
+.记忆泡-搜索清空:hover {
+  color: var(--记忆泡-文字);
+}
+
 .记忆泡-归档菜单 {
+  flex: 1;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -160,5 +242,27 @@ function 选月(年: number, 月: number) {
 .记忆泡-归档数 {
   opacity: 0.7;
   font-size: 11px;
+}
+
+.记忆泡-回收站入口 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  background: transparent;
+  color: var(--记忆泡-弱文字);
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.记忆泡-回收站入口:hover {
+  background: var(--记忆泡-输入框背景);
+  color: var(--记忆泡-文字);
 }
 </style>

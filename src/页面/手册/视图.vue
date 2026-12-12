@@ -131,7 +131,7 @@ onUnmounted(() => {
           <section class="手册章节">
             <h2 class="章节标题">关于本应用</h2>
             <p class="章节段落">作者：五禽戏画</p>
-            <p class="章节段落">软件版本：0.3</p>
+            <p class="章节段落">软件版本：0.0.5</p>
             <p class="章节段落">技术栈：Vue 3 + TypeScript + Pinia</p>
           </section>
         </div>

@@ -7,6 +7,7 @@ import { ipcMain, BrowserWindow } from 'electron'
 import { 注册获取路径处理器 } from './页面处理/获取路径/处理器'
 import { 注册启动处理器 } from './页面处理/启动/处理器'
 import { 注册首页处理器 } from './页面处理/首页/处理器'
+import { 注册多维记忆处理器 } from './页面处理/多维记忆/处理器'
 
 /**
  * 注册所有 IPC 处理器
@@ -16,6 +17,7 @@ export function 注册所有IPC处理器(): void {
   注册获取路径处理器()
   注册启动处理器()
   注册首页处理器()
+  注册多维记忆处理器()
 
   注册窗口处理器()
 }

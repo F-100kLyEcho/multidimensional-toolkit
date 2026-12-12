@@ -35,6 +35,7 @@ function createWindow() {
     ...无边框标题栏配置,
     width: 1200,
     height: 800,
+    minWidth: 400,
     maximizable: true,
     resizable: true,
     show: false,

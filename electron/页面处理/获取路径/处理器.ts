@@ -413,9 +413,19 @@ export function 注册获取路径处理器(): void {
   // ==================== 窗口管理 ====================
 
   // 创建独立窗口
-  ipcMain.handle(IPC通道.创建独立窗口, async (_事件, 路由路径: string, 选项?: { 宽?: number; 高?: number; 最小宽?: number; 最小高?: number; 全屏?: boolean; 可缩放?: boolean; 无边框?: boolean }): Promise<{ 成功: boolean; 错误信息?: string }> => {
+  ipcMain.handle(IPC通道.创建独立窗口, async (_事件, 路由路径: string, 选项?: { 宽?: number; 高?: number; 最小宽?: number; 最小高?: number; 全屏?: boolean; 可缩放?: boolean; 无边框?: boolean; 单例?: boolean }): Promise<{ 成功: boolean; 错误信息?: string }> => {
     try {
       console.log('[调试-后端] 创建独立窗口 收到路由路径:', JSON.stringify(路由路径), '类型:', typeof 路由路径)
+
+      if (选项?.单例) {
+        const 已有窗口 = BrowserWindow.getAllWindows().find(w => (w as any).__路由路径 === 路由路径)
+        if (已有窗口) {
+          if (已有窗口.isMinimized()) 已有窗口.restore()
+          已有窗口.focus()
+          return { 成功: true }
+        }
+      }
+
       const isDev = process.env.VITE_DEV_SERVER_URL
       const 窗口配置: Electron.BrowserWindowConstructorOptions = {
         width: 选项?.宽 ?? 1000,
@@ -435,6 +445,7 @@ export function 注册获取路径处理器(): void {
         窗口配置.titleBarOverlay = { color: '#00000000', symbolColor: '#e0e0e0', height: 32 }
       }
       const 子窗口 = new BrowserWindow(窗口配置)
+      ;(子窗口 as any).__路由路径 = 路由路径
 
       if (选项?.全屏 ?? true) 子窗口.maximize()
 

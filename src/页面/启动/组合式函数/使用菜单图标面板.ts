@@ -3,7 +3,7 @@ import { 使用图标库仓库 } from '@/页面/启动/仓库/图标库仓库'
 import { 使用图标选择历史仓库 } from '@/页面/启动/仓库/图标选择历史仓库'
 import type { 图标分组, 图标类别数据 } from '@/页面/启动/仓库/图标库仓库'
 
-export type 图标选择回调 = (图标值: string) => void
+export type 图标选择回调 = (图标值: string, base64数据?: string) => void
 
 // ===== 分组折叠状态（模块级单例，树形菜单容器与壁纸库弹窗共用，本地持久化） =====
 /** localStorage 键：悬浮图标面板分组折叠状态 */
@@ -54,7 +54,7 @@ export function 使用菜单图标面板() {
 
   // ===== 面板状态 =====
   const 面板可见 = ref(false)
-  const 面板标签 = ref<'fa' | 'emoji' | 'global'>('fa')
+  const 面板标签 = ref<'fa' | 'emoji' | 'global' | 'upload'>('fa')
 
   // 面板标签切换时持久化
   watch(面板标签, (值) => {
@@ -107,10 +107,10 @@ export function 使用菜单图标面板() {
     搜索文本.value = ''
   }
 
-  /** 执行选择回调 */
-  function 执行选择(图标值: string) {
+  /** 执行选择回调（base64数据仅在上传标签确认时传入） */
+  function 执行选择(图标值: string, base64数据?: string) {
     if (当前回调) {
-      当前回调(图标值)
+      当前回调(图标值, base64数据)
     }
   }
 

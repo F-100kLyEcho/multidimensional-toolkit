@@ -214,7 +214,7 @@ interface ElectronAPI {
   保存合并配置: (配置: 合并配置) => Promise<void>
 
   // 窗口管理
-  创建独立窗口: (路由路径: string, 选项?: { 宽?: number; 高?: number; 最小宽?: number; 最小高?: number; 全屏?: boolean; 可缩放?: boolean; 无边框?: boolean }) => Promise<保存排除规则响应>
+  创建独立窗口: (路由路径: string, 选项?: { 宽?: number; 高?: number; 最小宽?: number; 最小高?: number; 全屏?: boolean; 可缩放?: boolean; 无边框?: boolean; 单例?: boolean }) => Promise<保存排除规则响应>
 
   // 系统操作
   打开文件夹: (路径: string, 项目路径?: string) => Promise<保存排除规则响应>
@@ -544,6 +544,155 @@ interface ElectronAPI {
 
   /** 切换当前窗口 DevTools */
   toggleDevtools: () => void
+
+  // ==================== 多维记忆 ====================
+
+  /** 读取全部记忆 */
+  多维记忆读取全部: () => Promise<{ 成功: boolean; 记忆列表?: 合并记忆类型[]; 错误信息?: string }>
+
+  /** 新增记忆 */
+  多维记忆新增: (数据: { 场景: string; 标题?: string; 内容: string; 图片列表?: string[]; 作者标识?: string }) => Promise<{ 成功: boolean; 记忆?: 合并记忆类型; 错误信息?: string }>
+
+  /** 更新记忆 */
+  多维记忆更新: (数据: { id: string; 场景?: string; 标题?: string; 内容?: string; 图片列表?: string[] }) => Promise<{ 成功: boolean; 记忆?: 合并记忆类型; 错误信息?: string }>
+
+  /** 删除记忆（软删除） */
+  多维记忆删除: (id: string) => Promise<{ 成功: boolean; 错误信息?: string }>
+
+  /** 恢复记忆 */
+  多维记忆恢复: (id: string) => Promise<{ 成功: boolean; 错误信息?: string }>
+
+  /** 读取场景统计 */
+  多维记忆读取场景统计: () => Promise<{ 成功: boolean; 统计列表?: 场景统计类型[]; 错误信息?: string }>
+
+  /** 记录复制 */
+  多维记忆记录复制: (记忆id: string) => Promise<{ 成功: boolean; 错误信息?: string }>
+
+  /** 读取复制统计 */
+  多维记忆读取复制统计: () => Promise<{ 成功: boolean; 统计列表?: 复制统计类型[]; 错误信息?: string }>
+
+  /** 读取子模块配置 */
+  多维记忆读取配置: () => Promise<{ 成功: boolean; 配置?: 子模块配置类型; 工作空间路径?: string; 存储位置?: '工作空间' | '全局'; 当前全局路径?: string; 错误信息?: string }>
+
+  /** 设置清理策略 */
+  多维记忆设置清理策略: (策略: string) => Promise<{ 成功: boolean; 错误信息?: string }>
+
+  /** 读取作者表 */
+  多维记忆读取作者表: () => Promise<{ 成功: boolean; 作者列表?: 作者信息类型[]; 错误信息?: string }>
+
+  /** 新增作者 */
+  多维记忆新增作者: (昵称: string, 类型: string) => Promise<{ 成功: boolean; 作者?: 作者信息类型; 错误信息?: string }>
+
+  /** 更新作者昵称 */
+  多维记忆更新作者: (标识: string, 昵称: string) => Promise<{ 成功: boolean; 错误信息?: string }>
+
+  /** 更新作者头像 */
+  多维记忆更新作者头像: (标识: string, 头像图标值: string) => Promise<{ 成功: boolean; 错误信息?: string }>
+
+  /** 删除作者 */
+  多维记忆删除作者: (标识: string) => Promise<{ 成功: boolean; 错误信息?: string }>
+
+  /** 设置当前作者 */
+  多维记忆设置当前作者: (标识: string) => Promise<{ 成功: boolean; 错误信息?: string }>
+
+  /** 读取全局记忆路径列表 */
+  多维记忆读取全局记忆路径列表: () => Promise<{ 成功: boolean; 路径列表?: 全局路径条目类型[]; 错误信息?: string }>
+
+  /** 新增全局记忆路径 */
+  多维记忆新增全局记忆路径: (名称: string, 路径: string) => Promise<{ 成功: boolean; 错误信息?: string }>
+
+  /** 删除全局记忆路径 */
+  多维记忆删除全局记忆路径: (名称: string) => Promise<{ 成功: boolean; 错误信息?: string }>
+
+  /** 更新全局记忆路径 */
+  多维记忆更新全局记忆路径: (原名称: string, 新名称: string, 新路径: string) => Promise<{ 成功: boolean; 需要重载?: boolean; 错误信息?: string }>
+
+  /** 设置存储位置 */
+  多维记忆设置存储位置: (存储位置: '工作空间' | '全局', 当前全局路径?: string) => Promise<{ 成功: boolean; 错误信息?: string }>
+
+  /** 设置作者卡片位置 */
+  多维记忆设置作者卡片位置: (位置: '左上' | '左下' | '右上' | '右下') => Promise<{ 成功: boolean; 错误信息?: string }>
+
+  /** 设置浮岛位置 */
+  多维记忆设置浮岛位置: (边: '左' | '右', top: number) => Promise<{ 成功: boolean; 错误信息?: string }>
+
+  /** 设置记忆首页配置 */
+  多维记忆设置首页配置: (导航条位置: '顶部' | '底部', 卡片列表: 卡片实例类型[]) => Promise<{ 成功: boolean; 错误信息?: string }>
+
+  /** 监听多维记忆变更广播，返回清理函数 */
+  多维记忆监听变更: (回调: (事件: { 类型: string; 数据: unknown }) => void) => () => void
+
+  /** 上传图片到多维记忆数据目录 */
+  多维记忆上传图片: (子目录: string, base64内容: string) => Promise<{ 成功: boolean; 图标值?: string; 错误信息?: string }>
+
+  /** 读取多维记忆图片返回 base64 */
+  多维记忆读取图片: (图标值: string) => Promise<{ 成功: boolean; base64?: string; 错误信息?: string }>
+
+  /** 裁切多维记忆图片（覆盖写回） */
+  多维记忆裁切图片: (图标值: string, base64内容: string) => Promise<{ 成功: boolean; 错误信息?: string }>
+}
+
+/** 多维记忆数据类型（A 文件每行） */
+interface 记忆数据类型 {
+  id: string
+  场景: string
+  标题?: string
+  内容: string
+  图片列表?: string[]
+}
+
+/** 多维记忆合并类型（内存中给前端用） */
+interface 合并记忆类型 extends 记忆数据类型 {
+  创建时间: string
+  作者标识: string
+  删除时间?: string
+}
+
+/** 场景统计类型 */
+interface 场景统计类型 {
+  场景: string
+  次数: number
+  最近时间: string
+}
+
+/** 复制统计类型 */
+interface 复制统计类型 {
+  记忆id: string
+  复制次数: number
+  最近复制时间: string
+}
+
+/** 子模块配置类型 */
+interface 子模块配置类型 {
+  清理策略: '不清理' | '月初清理'
+  当前作者标识?: string
+  作者卡片位置?: '左上' | '左下' | '右上' | '右下'
+  浮岛位置?: { 边: '左' | '右'; top: number }
+  记忆首页导航条位置?: '顶部' | '底部'
+  记忆首页卡片列表?: 卡片实例类型[]
+}
+
+/** 卡片实例类型 */
+interface 卡片实例类型 {
+  id: string
+  类型: '最新更新' | '复制记账板'
+  显示模式?: '单分类' | '多分类'
+  默认分类?: '热区' | '常用' | '冷区' | '全部'
+  条目数?: number
+}
+
+/** 全局路径条目类型 */
+interface 全局路径条目类型 {
+  名称: string
+  路径: string
+}
+
+/** 作者信息类型 */
+interface 作者信息类型 {
+  标识: string
+  昵称: string
+  类型: '人类' | 'AI'
+  头像图标值?: string
 }
 
 interface Window {
